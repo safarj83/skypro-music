@@ -1,5 +1,5 @@
 import Header from '@/components/Header/Header';
-import Player from '@/components/Player/Player';
+import PlayerSlot from '@/components/PlayerSlot/PlayerSlot';
 import Sidebar from '@/components/Sidebar/Sidebar';
 import TrackList from '@/components/TrackList/TrackList';
 
@@ -14,7 +14,7 @@ export default function Home() {
           <TrackList />
           <Sidebar />
         </main>
-        <Player />
+        <PlayerSlot />
         <footer />
       </div>
     </div>
