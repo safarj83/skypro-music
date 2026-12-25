@@ -1,10 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent } from 'react';
 import cn from 'classnames';
 import Link from 'next/link';
 
 import { data } from '@/data';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { setCurrentTrack, setIsPlaying } from '@/store/tracksSlice';
+import type { Track } from '@/types/track';
 import styles from './TrackList.module.css';
 
 type FilterName = 'author' | 'year' | 'genre';
@@ -42,8 +45,40 @@ export default function TrackList() {
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [selectedSort, setSelectedSort] = useState<SortValue>('default');
 
+  const dispatch = useAppDispatch();
+  const currentTrack = useAppSelector((state) => state.tracks.currentTrack);
+  const isPlay = useAppSelector((state) => state.tracks.isPlay);
+
   const toggleFilter = (filter: FilterName) => {
     setOpenFilter((current) => (current === filter ? null : filter));
+  };
+
+  const handleTrackSelect = (track: Track) => {
+    dispatch(setCurrentTrack(track));
+    dispatch(setIsPlaying(true));
+  };
+
+  const handleLinkClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    track: Track,
+  ) => {
+    event.preventDefault();
+    event.stopPropagation();
+    handleTrackSelect(track);
+  };
+
+  const handleTrackKeyDown = (
+    event: KeyboardEvent<HTMLDivElement>,
+    track: Track,
+  ) => {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      handleTrackSelect(track);
+    }
   };
 
   return (
@@ -170,42 +205,75 @@ export default function TrackList() {
           </div>
         </div>
         <div className={styles.content__playlist}>
-          {data.map((track) => (
-            <div className={styles.playlist__item} key={track._id}>
-              <div className={styles.playlist__track}>
-                <div className={styles.track__title}>
-                  <div className={styles.track__titleImage}>
-                    <svg className={styles.track__titleSvg}>
-                      <use xlinkHref="/img/icon/sprite.svg#icon-note" />
-                    </svg>
+          {data.map((track) => {
+            const isCurrent = currentTrack?._id === track._id;
+
+            return (
+              <div
+                className={styles.playlist__item}
+                key={track._id}
+                role="button"
+                tabIndex={0}
+                aria-label={`Воспроизвести трек ${track.name} — ${track.author}`}
+                onClick={() => handleTrackSelect(track)}
+                onKeyDown={(event) => handleTrackKeyDown(event, track)}
+              >
+                <div className={styles.playlist__track}>
+                  <div className={styles.track__title}>
+                    <div className={styles.track__titleImage}>
+                      {isCurrent ? (
+                        <span
+                          className={cn(styles.track__dot, {
+                            [styles.track__dot_pulsing]: isPlay,
+                          })}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <svg className={styles.track__titleSvg}>
+                          <use xlinkHref="/img/icon/sprite.svg#icon-note" />
+                        </svg>
+                      )}
+                    </div>
+                    <div>
+                      <Link
+                        className={styles.track__titleLink}
+                        href="#"
+                        onClick={(event) => handleLinkClick(event, track)}
+                      >
+                        {track.name}
+                      </Link>
+                    </div>
                   </div>
-                  <div>
-                    <Link className={styles.track__titleLink} href="#">
-                      {track.name}
+                  <div className={styles.track__author}>
+                    <Link
+                      className={styles.track__authorLink}
+                      href="#"
+                      onClick={(event) => handleLinkClick(event, track)}
+                    >
+                      {track.author}
                     </Link>
                   </div>
-                </div>
-                <div className={styles.track__author}>
-                  <Link className={styles.track__authorLink} href="#">
-                    {track.author}
-                  </Link>
-                </div>
-                <div className={styles.track__album}>
-                  <Link className={styles.track__albumLink} href="#">
-                    {track.album}
-                  </Link>
-                </div>
-                <div>
-                  <svg className={styles.track__timeSvg}>
-                    <use xlinkHref="/img/icon/sprite.svg#icon-like" />
-                  </svg>
-                  <span className={styles.track__timeText}>
-                    {formatDuration(track.duration_in_seconds)}
-                  </span>
+                  <div className={styles.track__album}>
+                    <Link
+                      className={styles.track__albumLink}
+                      href="#"
+                      onClick={(event) => handleLinkClick(event, track)}
+                    >
+                      {track.album}
+                    </Link>
+                  </div>
+                  <div>
+                    <svg className={styles.track__timeSvg}>
+                      <use xlinkHref="/img/icon/sprite.svg#icon-like" />
+                    </svg>
+                    <span className={styles.track__timeText}>
+                      {formatDuration(track.duration_in_seconds)}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

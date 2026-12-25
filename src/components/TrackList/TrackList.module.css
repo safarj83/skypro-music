@@ -282,6 +282,12 @@
   width: 100%;
   display: block;
   margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.playlist__item:focus-visible {
+  outline: 1px solid #ad61ff;
+  outline-offset: 2px;
 }
 
 .playlist__track {
@@ -336,6 +342,34 @@
   height: 17px;
   fill: transparent;
   stroke: #4e4e4e;
+}
+
+.track__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: #ad61ff;
+  box-shadow: 0 0 8px rgba(173, 97, 255, 0.7);
+  flex-shrink: 0;
+}
+
+.track__dot_pulsing {
+  animation: dotPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes dotPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: 0 0 8px rgba(173, 97, 255, 0.7);
+  }
+
+  50% {
+    transform: scale(1.35);
+    opacity: 0.65;
+    box-shadow: 0 0 16px rgba(173, 97, 255, 0.35);
+  }
 }
 
 .track__titleLink {
