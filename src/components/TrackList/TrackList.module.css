@@ -121,6 +121,14 @@
   margin-right: 15px;
 }
 
+.filter__wrapper {
+  position: relative;
+}
+
+.filter__wrapper:not(:last-child) {
+  margin-right: 10px;
+}
+
 .filter__button {
   font-style: normal;
   font-weight: 400;
@@ -129,6 +137,9 @@
   border: 1px solid #ffffff;
   border-radius: 60px;
   padding: 6px 20px;
+  color: #ffffff;
+  background-color: transparent;
+  cursor: pointer;
 }
 
 .filter__button:hover {
@@ -143,8 +154,66 @@
   cursor: pointer;
 }
 
-.filter__button:not(:last-child) {
-  margin-right: 10px;
+.filter__button.active {
+  border-color: #ad61ff;
+  color: #ad61ff;
+}
+
+.filter__list {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 0;
+  z-index: 1;
+  color: #ffffff;
+  display: flex;
+  gap: 28px;
+  height: max-content;
+  max-height: 237px;
+  overflow-y: auto;
+  flex-direction: column;
+  width: max-content;
+  max-width: 248px;
+  padding: 15px 10px 15px 18px;
+  border-radius: 8px;
+  background-color: #313131;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff rgba(75, 73, 73, 1);
+}
+
+.filter__list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.filter__list::-webkit-scrollbar-track {
+  background: rgba(75, 73, 73, 1);
+}
+
+.filter__list::-webkit-scrollbar-thumb {
+  background-color: #ffffff;
+  border-radius: 2px;
+}
+
+.filter__item {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #ffffff;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 19px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter__item:hover {
+  color: #d9b6ff;
+}
+
+.filter__item_active {
+  color: #ad61ff;
+  text-decoration: underline;
 }
 
 .content__title {

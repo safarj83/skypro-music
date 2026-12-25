@@ -1,52 +1,51 @@
+'use client';
+
+import { useState } from 'react';
 import cn from 'classnames';
 import Link from 'next/link';
 
+import { data } from '@/data';
 import styles from './TrackList.module.css';
 
-type Track = {
-  title: string;
-  titleExtra?: string;
-  author: string;
-  album: string;
-  duration: string;
-};
+type FilterName = 'author' | 'year' | 'genre';
+type SortValue = 'default' | 'newest' | 'oldest';
 
-const tracks: Track[] = [
-  {
-    title: 'Guilt',
-    author: 'Nero',
-    album: 'Welcome Reality',
-    duration: '4:44',
-  },
-  {
-    title: 'Elektro',
-    author: 'Dynoro, Outwork, Mr. Gee',
-    album: 'Elektro',
-    duration: '2:22',
-  },
-  {
-    title: 'I’m Fire',
-    author: 'Ali Bakgor',
-    album: 'I’m Fire',
-    duration: '2:22',
-  },
-  {
-    title: 'Non Stop',
-    titleExtra: ' (Remix)',
-    author: 'Стоункат, Psychopath',
-    album: 'Non Stop',
-    duration: '4:12',
-  },
-  {
-    title: 'Run Run',
-    titleExtra: ' (feat. AR/CO)',
-    author: 'Jaded, Will Clarke, AR/CO',
-    album: 'Run Run',
-    duration: '2:54',
-  },
+const authors = Array.from(new Set(data.map((track) => track.author))).filter(
+  (author) => author.trim() !== '',
+);
+
+const genres = Array.from(new Set(data.flatMap((track) => track.genre))).filter(
+  (genre) => genre.trim() !== '',
+);
+
+const sortOptions: { value: SortValue; label: string }[] = [
+  { value: 'default', label: 'По умолчанию' },
+  { value: 'newest', label: 'Сначала новые' },
+  { value: 'oldest', label: 'Сначала старые' },
 ];
 
+const formatDuration = (seconds: number) => {
+  const minutes = Math.floor(seconds / 60);
+  const remainder = seconds % 60;
+
+  return `${minutes}:${remainder.toString().padStart(2, '0')}`;
+};
+
+const toggleValue = (values: string[], value: string) =>
+  values.includes(value)
+    ? values.filter((item) => item !== value)
+    : [...values, value];
+
 export default function TrackList() {
+  const [openFilter, setOpenFilter] = useState<FilterName | null>(null);
+  const [selectedAuthors, setSelectedAuthors] = useState<string[]>([]);
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
+  const [selectedSort, setSelectedSort] = useState<SortValue>('default');
+
+  const toggleFilter = (filter: FilterName) => {
+    setOpenFilter((current) => (current === filter ? null : filter));
+  };
+
   return (
     <div className={styles.centerblock}>
       <div className={styles.centerblock__search}>
@@ -63,9 +62,95 @@ export default function TrackList() {
       <h2 className={styles.centerblock__h2}>Треки</h2>
       <div className={styles.centerblock__filter}>
         <div className={styles.filter__title}>Искать по:</div>
-        <div className={styles.filter__button}>исполнителю</div>
-        <div className={styles.filter__button}>году выпуска</div>
-        <div className={styles.filter__button}>жанру</div>
+        <div className={styles.filter__wrapper}>
+          <button
+            type="button"
+            className={cn(styles.filter__button, {
+              [styles.active]: openFilter === 'author',
+            })}
+            onClick={() => toggleFilter('author')}
+          >
+            исполнителю
+          </button>
+          {openFilter === 'author' && (
+            <div className={styles.filter__list}>
+              {authors.map((author) => (
+                <button
+                  key={author}
+                  type="button"
+                  className={cn(styles.filter__item, {
+                    [styles.filter__item_active]:
+                      selectedAuthors.includes(author),
+                  })}
+                  onClick={() =>
+                    setSelectedAuthors((current) =>
+                      toggleValue(current, author),
+                    )
+                  }
+                >
+                  {author}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className={styles.filter__wrapper}>
+          <button
+            type="button"
+            className={cn(styles.filter__button, {
+              [styles.active]: openFilter === 'year',
+            })}
+            onClick={() => toggleFilter('year')}
+          >
+            году выпуска
+          </button>
+          {openFilter === 'year' && (
+            <div className={styles.filter__list}>
+              {sortOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={cn(styles.filter__item, {
+                    [styles.filter__item_active]: selectedSort === option.value,
+                  })}
+                  onClick={() => setSelectedSort(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className={styles.filter__wrapper}>
+          <button
+            type="button"
+            className={cn(styles.filter__button, {
+              [styles.active]: openFilter === 'genre',
+            })}
+            onClick={() => toggleFilter('genre')}
+          >
+            жанру
+          </button>
+          {openFilter === 'genre' && (
+            <div className={styles.filter__list}>
+              {genres.map((genre) => (
+                <button
+                  key={genre}
+                  type="button"
+                  className={cn(styles.filter__item, {
+                    [styles.filter__item_active]:
+                      selectedGenres.includes(genre),
+                  })}
+                  onClick={() =>
+                    setSelectedGenres((current) => toggleValue(current, genre))
+                  }
+                >
+                  {genre}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       <div className={styles.centerblock__content}>
         <div className={styles.content__title}>
@@ -85,8 +170,8 @@ export default function TrackList() {
           </div>
         </div>
         <div className={styles.content__playlist}>
-          {tracks.map((track) => (
-            <div className={styles.playlist__item} key={track.title}>
+          {data.map((track) => (
+            <div className={styles.playlist__item} key={track._id}>
               <div className={styles.playlist__track}>
                 <div className={styles.track__title}>
                   <div className={styles.track__titleImage}>
@@ -96,12 +181,7 @@ export default function TrackList() {
                   </div>
                   <div>
                     <Link className={styles.track__titleLink} href="#">
-                      {track.title}
-                      {track.titleExtra && (
-                        <span className={styles.track__titleSpan}>
-                          {track.titleExtra}
-                        </span>
-                      )}
+                      {track.name}
                     </Link>
                   </div>
                 </div>
@@ -120,7 +200,7 @@ export default function TrackList() {
                     <use xlinkHref="/img/icon/sprite.svg#icon-like" />
                   </svg>
                   <span className={styles.track__timeText}>
-                    {track.duration}
+                    {formatDuration(track.duration_in_seconds)}
                   </span>
                 </div>
               </div>
